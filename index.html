@@ -1,490 +1,584 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Deepfake Awareness & Detection Engine</title>
+  <title>Deepfake Awareness &amp; Detection System</title>
+  <script>
+    (function() {
+      try {
+        var saved = localStorage.getItem('df-theme') || 'light';
+        if (saved === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="min-h-screen antialiased flex flex-col justify-between selection:bg-cyan-500 selection:text-black">
+<body class="min-h-screen flex flex-col justify-between">
 
-  <!-- Enterprise Header -->
-  <header class="border-b border-slate-800/80 bg-[#09101c]/90 backdrop-blur sticky top-0 z-50 px-6 py-3.5">
-    <div class="max-w-7xl mx-auto flex items-center justify-between">
+  <!-- Executive Header -->
+  <header class="site-header sticky top-0 z-50 px-4 sm:px-6 py-3.5">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-500/40 flex items-center justify-center text-cyan-400 font-bold text-lg shadow-sm">
-          🛡️
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background-color: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent);">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          </svg>
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <span class="text-sm font-extrabold tracking-tight text-white uppercase">Deepfake Defense System</span>
-            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800">DUAL-MODE AI</span>
+            <span class="text-sm font-bold tracking-tight text-primary">Deepfake Awareness &amp; Detection</span>
+            <span class="hidden sm:inline-block text-[11px] font-medium px-2 py-0.5 rounded-full" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);">
+              Verification Suite
+            </span>
           </div>
-          <p class="text-[11px] text-slate-400">Layer 1: Mathematical Pixel Forensics · Layer 2: Multimodal AI Reasoning</p>
+          <p class="text-xs text-muted">Probabilistic synthetic media inspection &amp; literacy</p>
         </div>
       </div>
 
-      <!-- Navigation Tabs -->
-      <nav class="flex items-center gap-1.5">
-        <button onclick="switchTab('scanner')" id="tabBtnScanner" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-black shadow-sm transition">
-          Forensic Scanner
+      <!-- Navigation & Theme Switcher -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <nav class="flex items-center gap-1 p-1 rounded-lg surface-subtle" aria-label="Primary navigation">
+          <button onclick="switchTab('scanner')" id="tabBtnScanner" class="nav-tab active px-3 py-1.5 rounded-md text-xs font-semibold">
+            Forensic Scanner
+          </button>
+          <button onclick="switchTab('awareness')" id="tabBtnAwareness" class="nav-tab px-3 py-1.5 rounded-md text-xs font-semibold">
+            Awareness &amp; Quiz
+          </button>
+          <button onclick="switchTab('evaluator')" id="tabBtnEvaluator" class="nav-tab px-3 py-1.5 rounded-md text-xs font-semibold">
+            Evaluator Metrics
+          </button>
+        </nav>
+
+        <!-- Light / Dark Theme Toggle -->
+        <button onclick="toggleTheme()" id="themeToggleBtn" type="button" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5" aria-label="Toggle Light or Dark Theme">
+          <svg id="iconSun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="iconMoon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <span id="themeLabel" class="hidden sm:inline">Dark</span>
         </button>
-        <button onclick="switchTab('awareness')" id="tabBtnAwareness" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition">
-          Awareness & Quiz
-        </button>
-        <button onclick="switchTab('evaluator')" id="tabBtnEvaluator" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition">
-          Evaluator Metrics
-        </button>
-        <button onclick="switchTab('team')" id="tabBtnTeam" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition">
-          Team Roles
-        </button>
-      </nav>
+      </div>
     </div>
   </header>
 
-  <!-- Main Viewports -->
-  <main class="max-w-7xl mx-auto p-6 w-full flex-grow">
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 w-full flex-grow">
 
-    <!-- TAB 1: SCANNER -->
-    <div id="viewScanner" class="space-y-6">
-      
-      <!-- Rapid Testbed Sample Bar -->
-      <div class="panel rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 text-xs text-slate-300">
-          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
-          <span class="font-semibold text-white">Dual-Mode Testbed:</span>
-          <span class="text-slate-400">Upload media or run test cases with live AI reasoning:</span>
+    <!-- ============================================================ -->
+    <!-- TAB 1: FORENSIC SCANNER                                      -->
+    <!-- ============================================================ -->
+    <section id="viewScanner" class="space-y-6">
+
+      <!-- Page Intro & Quick Sample Switcher -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-primary">Media Authenticity Scanner</h1>
+          <p class="text-sm text-secondary mt-1">Inspect photos and video frames for AI generation, face-swap seams, and pixel anomalies.</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="loadSampleCase('fake')" id="btnSampleFake" class="px-3 py-1.5 rounded-lg border border-rose-500/50 bg-rose-950/30 text-rose-300 text-xs font-medium hover:bg-rose-900/50 transition flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
-            ⚠️ Sample 1: Face-Swap Deepfake
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs text-muted mr-1">Quick demos:</span>
+          <button onclick="runSampleWithLoading('fake')" id="btnSampleFake" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full" style="background-color: var(--status-danger);"></span>
+            Sample: Face-Swap
           </button>
-          <button onclick="loadSampleCase('real')" id="btnSampleReal" class="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-slate-300 text-xs font-medium hover:bg-slate-800 transition flex items-center gap-1.5">
-            ✅ Sample 2: Authentic Media
+          <button onclick="runSampleWithLoading('real')" id="btnSampleReal" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full" style="background-color: var(--status-safe);"></span>
+            Sample: Authentic
           </button>
         </div>
       </div>
 
-      <!-- Main 2-Column Grid -->
+      <!-- 2-Column Workspace -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        
-        <!-- Left: Upload & Image Viewer with Heatmap Toggle -->
-        <div class="lg:col-span-6 space-y-4">
-          <div class="panel rounded-xl p-4 space-y-4">
-            
+
+        <!-- Left Column: Upload, Scope Notice & Visual Preview -->
+        <div class="lg:col-span-6 space-y-5">
+
+          <!-- Upload & Scope Card -->
+          <div class="surface-card p-5 space-y-4">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Media Inspection Viewport</span>
-              <span id="scanStatusBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">READY FOR SCAN</span>
+              <h2 class="text-sm font-semibold text-primary">Upload Media</h2>
+              <span id="scanStatusBadge" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full surface-subtle text-secondary">
+                Ready
+              </span>
             </div>
 
-            <!-- Upload Drop Area -->
-            <div id="dropArea" onclick="document.getElementById('fileInput').click()" class="border-2 border-dashed border-slate-700 hover:border-cyan-500/60 rounded-xl p-6 text-center cursor-pointer transition bg-slate-900/40 group">
-              <input type="file" id="fileInput" accept="image/*,video/*" class="hidden" onchange="handleUserUpload(event)">
-              <div class="w-10 h-10 rounded-full bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center mx-auto text-cyan-400 mb-2 group-hover:scale-110 transition">
-                📂
+            <!-- Drag & Drop Zone -->
+            <div id="dropArea" onclick="triggerFilePicker()" class="drop-zone p-6 text-center cursor-pointer">
+              <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" class="hidden" onchange="handleUserUpload(event)">
+              <div class="w-10 h-10 rounded-full mx-auto mb-2.5 flex items-center justify-center" style="background-color: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--accent);">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                </svg>
               </div>
-              <p class="text-xs font-semibold text-slate-200">Drag & drop any photo or video here, or <span class="text-cyan-400 underline">browse</span></p>
-              <p class="text-[11px] text-slate-500 mt-1">Dual-Mode: Layer 1 (Instant ELA/Laplacian) + Layer 2 (AI Vision Reasoning)</p>
+              <p class="text-sm font-medium text-primary">
+                Drop a file here, or <span style="color: var(--accent);" class="underline underline-offset-2">browse from device</span>
+              </p>
+              <p class="text-xs text-muted mt-1">Analysis starts automatically upon selection</p>
             </div>
 
-            <!-- Visual Canvas Display with Grad-CAM Overlay -->
-            <div class="relative rounded-xl overflow-hidden border border-slate-800 bg-black aspect-[16/10] flex items-center justify-center">
-              
-              <!-- SVG Digital Face Model -->
+            <!-- Selected File Bar + Manual Re-Analyze Button -->
+            <div id="selectedFileBar" class="hidden flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg surface-subtle">
+              <div class="min-w-0">
+                <p id="selectedFileName" class="text-xs font-medium text-primary truncate">media.jpg</p>
+                <p id="selectedFileMeta" class="text-[11px] text-muted">Ready</p>
+              </div>
+              <button id="analyzeBtn" onclick="reanalyzeCurrentMedia()" type="button" class="btn-primary px-3.5 py-1.5 rounded-lg text-xs font-semibold shrink-0">
+                Analyze
+              </button>
+            </div>
+
+            <!-- Supported Media & Detection Scope Notice -->
+            <div class="surface-subtle p-3.5 space-y-2 text-xs">
+              <div class="flex items-center gap-1.5 font-semibold text-primary">
+                <svg class="w-4 h-4 shrink-0" style="color: var(--accent);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>Supported Media &amp; Detection Scope</span>
+              </div>
+              <p class="text-secondary leading-relaxed">
+                <strong class="text-primary">Supported formats:</strong> JPG, PNG, and WEBP images; MP4 and WEBM video (automatic keyframe sampling).
+              </p>
+              <p class="text-secondary leading-relaxed">
+                <strong class="text-primary">What is inspected:</strong> AI-generated faces, face-swap blending seams, lighting and corneal reflection anomalies, and synthetic texture smoothing.
+              </p>
+              <p class="text-[11px] text-muted pt-1 border-t" style="border-color: var(--border-subtle);">
+                Note: Results are probabilistic forensic indicators to support human judgment, not definitive proof.
+              </p>
+            </div>
+          </div>
+
+          <!-- Visual Inspection & Grad-CAM Heatmap Card -->
+          <div class="surface-card p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-primary">Visual Inspection Viewport</h3>
+              <span id="viewportCaption" class="text-xs text-muted">Sample Preview</span>
+            </div>
+
+            <div class="relative rounded-lg overflow-hidden aspect-[16/10] flex items-center justify-center bg-slate-950 border" style="border-color: var(--border-subtle);">
+              <!-- Clean Illustrative Sample Vector -->
               <svg id="svgViewport" viewBox="0 0 400 250" class="w-full h-full">
                 <defs>
                   <radialGradient id="gradcamGlow" cx="50%" cy="50%" r="45%">
-                    <stop offset="0%" stop-color="#ef4444" stop-opacity="0.9" />
-                    <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.7" />
-                    <stop offset="85%" stop-color="#3b82f6" stop-opacity="0.2" />
-                    <stop offset="100%" stop-color="#000" stop-opacity="0" />
+                    <stop offset="0%" stop-color="#ef4444" stop-opacity="0.82" />
+                    <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.58" />
+                    <stop offset="85%" stop-color="#3b82f6" stop-opacity="0.18" />
+                    <stop offset="100%" stop-color="#000000" stop-opacity="0" />
                   </radialGradient>
-                  <pattern id="gridLarge" width="20" height="20" patternUnits="userSpaceOnUse">
-                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(0,229,255,0.06)" stroke-width="1"/>
-                  </pattern>
                 </defs>
-                <rect width="400" height="250" fill="url(#gridLarge)" />
+                <rect width="400" height="250" fill="#0f172a" />
+                <!-- Minimal Facial Contour -->
+                <path d="M 145,70 C 145,32 255,32 255,70 C 264,128 246,192 200,214 C 154,192 136,128 145,70 Z" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+                <ellipse cx="173" cy="98" rx="12" ry="7" fill="#0f172a" stroke="#94a3b8" stroke-width="1.1"/>
+                <circle cx="173" cy="98" r="3.5" fill="#cbd5e1"/>
+                <ellipse cx="227" cy="98" rx="12" ry="7" fill="#0f172a" stroke="#94a3b8" stroke-width="1.1"/>
+                <circle cx="227" cy="98" r="3.5" fill="#cbd5e1"/>
+                <path d="M 200,104 L 196,134 L 205,134" fill="none" stroke="#94a3b8" stroke-width="1.1"/>
+                <path d="M 182,162 Q 200,173 218,162" fill="none" stroke="#94a3b8" stroke-width="1.4"/>
 
-                <path d="M 140,70 C 140,30 260,30 260,70 C 270,130 250,195 200,220 C 150,195 130,130 140,70 Z" fill="#131e33" stroke="#38bdf8" stroke-width="2" />
-                <ellipse cx="170" cy="98" rx="14" ry="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
-                <circle cx="170" cy="98" r="4.5" fill="#38bdf8"/>
-                <ellipse cx="230" cy="98" rx="14" ry="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
-                <circle cx="230" cy="98" r="4.5" fill="#38bdf8"/>
-                <path d="M 200,105 L 195,138 L 206,138" fill="none" stroke="#38bdf8" stroke-width="1.2"/>
-                <path d="M 180,165 Q 200,178 220,165" fill="none" stroke="#38bdf8" stroke-width="1.6"/>
-                
-                <rect x="115" y="35" width="170" height="195" fill="none" stroke="#00e5ff" stroke-width="1.2" stroke-dasharray="6 3"/>
-                <text x="122" y="52" fill="#00e5ff" font-size="11" font-family="monospace">FACE REGION: 0.99</text>
+                <!-- Subtle Detection Frame -->
+                <rect x="120" y="34" width="160" height="190" rx="6" fill="none" stroke="#3b82f6" stroke-width="1.2" stroke-dasharray="5 3"/>
 
+                <!-- Grad-CAM Saliency Layer -->
                 <g id="svgHeatmapLayer">
-                  <circle cx="200" cy="135" r="85" fill="url(#gradcamGlow)" mix-blend-mode="screen" />
-                  <ellipse cx="200" cy="190" rx="60" ry="25" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4 2"/>
-                  <text x="145" y="235" fill="#f87171" font-size="10" font-family="monospace">⚠️ BOUNDARY WARP SPLICING</text>
+                  <circle cx="200" cy="136" r="82" fill="url(#gradcamGlow)" />
+                  <ellipse cx="200" cy="184" rx="56" ry="22" fill="none" stroke="#fb7185" stroke-width="1.4" stroke-dasharray="4 3"/>
                 </g>
               </svg>
 
-              <!-- Uploaded Image & Dynamic Canvas Elements -->
-              <img id="customUploadedImg" class="hidden absolute inset-0 w-full h-full object-contain pointer-events-none" alt="Custom Media">
-              <canvas id="customHeatmapCanvas" class="hidden absolute inset-0 w-full h-full object-contain pointer-events-none transition-opacity duration-200" style="opacity: 0.85;"></canvas>
+              <!-- Uploaded Image / Sampled Video Frame -->
+              <img id="customUploadedImg" class="hidden absolute inset-0 w-full h-full object-contain pointer-events-none" alt="Uploaded media preview">
+              <canvas id="customHeatmapCanvas" class="hidden absolute inset-0 w-full h-full object-contain pointer-events-none transition-opacity duration-200" style="opacity: 0.80;"></canvas>
+            </div>
 
-              <!-- Live Controls on Canvas -->
-              <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between bg-black/80 backdrop-blur px-3 py-1.5 rounded-lg border border-slate-800 text-xs">
-                <button onclick="toggleHeatmap()" class="text-[11px] font-mono text-cyan-300 flex items-center gap-1.5">
-                  <span id="dotIndicator" class="w-2 h-2 rounded-full bg-rose-500"></span>
-                  <span id="lblHeatmap">Grad-CAM Heatmap: ON</span>
-                </button>
-                <div class="flex items-center gap-2">
-                  <label class="text-[10px] text-slate-400">Opacity:</label>
-                  <input type="range" id="opacitySlider" min="0" max="100" value="85" oninput="changeOpacity(this.value)" class="w-16 accent-cyan-400">
+            <!-- Viewport Overlay Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <button onclick="toggleHeatmap()" id="heatmapToggleBtn" type="button" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-2">
+                <span id="dotIndicator" class="w-2 h-2 rounded-full" style="background-color: var(--accent);"></span>
+                <span id="lblHeatmap">Attention Heatmap: On</span>
+              </button>
+              <div class="flex items-center gap-2.5">
+                <label for="opacitySlider" class="text-xs text-muted">Overlay opacity</label>
+                <input type="range" id="opacitySlider" min="0" max="100" value="80" oninput="changeOpacity(this.value)" class="w-24 cursor-pointer">
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column: Multi-Stage Loading Card + Plain-English Result + Accordion -->
+        <div class="lg:col-span-6 space-y-5">
+
+          <!-- Multi-Stage Analysis Loading Card (Shown during active scan) -->
+          <div id="analysisLoadingCard" class="hidden surface-card p-6 space-y-5" aria-live="polite">
+            <div class="flex items-center gap-4">
+              <div class="scanner-ring shrink-0"></div>
+              <div>
+                <h2 class="text-base font-bold text-primary">Analyzing Media Integrity</h2>
+                <p id="loadingSubtext" class="text-xs text-secondary mt-0.5">Running multi-layer forensic verification. Please wait...</p>
+              </div>
+            </div>
+
+            <!-- Live 3-Stage Stepper -->
+            <div class="space-y-3 pt-2 border-t" style="border-color: var(--border-subtle);">
+              <div id="stageStep1" class="flex items-center gap-3 text-xs">
+                <span id="stageIcon1" class="w-5 h-5 flex items-center justify-center shrink-0"></span>
+                <span id="stageText1" class="font-medium text-primary">Step 1: Extracting pixel &amp; metadata signals...</span>
+              </div>
+              <div id="stageStep2" class="flex items-center gap-3 text-xs">
+                <span id="stageIcon2" class="w-5 h-5 flex items-center justify-center shrink-0"></span>
+                <span id="stageText2" class="font-medium text-muted">Step 2: Running multimodal AI visual inspection...</span>
+              </div>
+              <div id="stageStep3" class="flex items-center gap-3 text-xs">
+                <span id="stageIcon3" class="w-5 h-5 flex items-center justify-center shrink-0"></span>
+                <span id="stageText3" class="font-medium text-muted">Step 3: Generating explainable report...</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Results Wrapper (Hidden while loading) -->
+          <div id="resultsContainer" class="space-y-5">
+
+            <!-- Simple, Easy-to-Understand Outcome Summary Card -->
+            <div id="verdictBoxLarge" class="surface-card p-6 space-y-5">
+              <div class="flex flex-wrap items-start justify-between gap-4">
+                <div class="space-y-1.5">
+                  <span id="verdictPill" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border status-danger">
+                    <span id="verdictDot" class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                    <span id="verdictCategory">Assessment Complete</span>
+                  </span>
+                  <h2 id="txtVerdictTitle" class="text-2xl font-bold tracking-tight text-primary pt-1">
+                    Likely Manipulated / AI-Generated
+                  </h2>
+                </div>
+                <div class="text-left sm:text-right">
+                  <div id="txtConfidencePct" class="text-3xl font-bold mono text-primary">88%</div>
+                  <div class="text-xs text-muted">Confidence</div>
                 </div>
               </div>
 
+              <!-- Clean Confidence Meter -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-medium text-secondary">Confidence Meter</span>
+                  <span id="txtRiskSummary" class="mono text-muted">Manipulation signal: 88%</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full overflow-hidden surface-subtle">
+                  <div id="confidenceMeterBar" class="h-full rounded-full transition-all duration-500" style="width: 88%; background-color: var(--status-danger);"></div>
+                </div>
+              </div>
+
+              <!-- Plain-English Takeaway -->
+              <p id="txtVerdictDesc" class="text-sm text-secondary leading-relaxed">
+                This media shows strong indicators of synthetic editing or face replacement around key facial features.
+              </p>
+
+              <!-- 2–3 Jargon-Free Bullet Points -->
+              <div class="pt-4 border-t space-y-2.5" style="border-color: var(--border-subtle);">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">Key Observations</h3>
+                <ul id="plainFindingsList" class="space-y-2 text-sm text-primary">
+                  <!-- Populated dynamically with 2-3 jargon-free bullets -->
+                </ul>
+              </div>
+            </div>
+
+            <!-- Expandable "View Technical Forensics" Accordion -->
+            <div class="surface-card overflow-hidden">
+              <button id="techAccordionBtn" onclick="toggleTechnicalAccordion()" type="button" aria-expanded="false" class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:opacity-90 transition">
+                <div class="flex items-center gap-2.5">
+                  <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+                  </svg>
+                  <span class="text-xs font-semibold text-primary">View Technical Forensics</span>
+                  <span id="lblEngineBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full surface-subtle text-muted">
+                    Dual-Mode Engine
+                  </span>
+                </div>
+                <svg id="techAccordionChevron" class="w-4 h-4 text-muted accordion-chevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+
+              <!-- Collapsible Technical Content -->
+              <div id="techAccordionPanel" class="hidden px-5 pb-5 pt-2 border-t space-y-5" style="border-color: var(--border-subtle);">
+                
+                <!-- 4 Technical Metrics -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div class="surface-subtle p-3">
+                    <span class="text-[11px] text-muted block">Boundary Seam</span>
+                    <span id="valEdge" class="text-base font-semibold mono text-primary mt-0.5 block">88%</span>
+                  </div>
+                  <div class="surface-subtle p-3">
+                    <span class="text-[11px] text-muted block">Laplacian Var.</span>
+                    <span id="valTexture" class="text-base font-semibold mono text-primary mt-0.5 block">54.2</span>
+                  </div>
+                  <div class="surface-subtle p-3">
+                    <span class="text-[11px] text-muted block">Light Symmetry</span>
+                    <span id="valLighting" class="text-base font-semibold mono text-primary mt-0.5 block">41%</span>
+                  </div>
+                  <div class="surface-subtle p-3">
+                    <span class="text-[11px] text-muted block">ELA Variance</span>
+                    <span id="valEla" class="text-base font-semibold mono text-primary mt-0.5 block">18.4</span>
+                  </div>
+                </div>
+
+                <!-- Dual-Mode Signal Fusion -->
+                <div class="space-y-3 text-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="font-semibold text-primary">Dual-Mode Signal Weights</span>
+                    <span class="mono text-muted">Layer 1 (35%) + Layer 2 (65%)</span>
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-1">
+                      <span class="text-secondary">Layer 1: Pixel, ELA &amp; Frequency Signals</span>
+                      <span id="valLayer1" class="mono text-primary font-medium">84%</span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full overflow-hidden surface-subtle">
+                      <div id="barLayer1" class="h-full rounded-full transition-all" style="width: 84%; background-color: var(--accent);"></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-1">
+                      <span class="text-secondary">Layer 2: Multimodal AI Visual Inspection</span>
+                      <span id="valLayer2" class="mono text-primary font-medium">90%</span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full overflow-hidden surface-subtle">
+                      <div id="barLayer2" class="h-full rounded-full transition-all" style="width: 90%; background-color: var(--accent);"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Raw Forensic Indicators -->
+                <div class="space-y-2">
+                  <span class="text-xs font-semibold text-primary block">Raw Signal &amp; Region Telemetry</span>
+                  <div id="cuesList" class="text-xs space-y-1.5 text-secondary mono">
+                    <p class="text-muted">Awaiting media scan.</p>
+                  </div>
+                </div>
+
+              </div>
             </div>
 
           </div>
         </div>
 
-        <!-- Right: Detection Engine & Metrics -->
-        <div class="lg:col-span-6 space-y-4">
-          
-          <!-- Large High-Contrast Verdict Card -->
-          <div id="verdictBoxLarge" class="panel rounded-xl p-5 border-l-4 border-l-rose-500 glow-rose transition-all">
-            <div class="flex items-start justify-between">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="text-[11px] font-mono uppercase tracking-widest text-rose-400">Calibrated Assessment</span>
-                  <span id="lblEngineBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">AI Reasoning Layer</span>
-                </div>
-                <h2 id="txtVerdictTitle" class="text-2xl font-black text-white mt-1">Potentially Manipulated</h2>
-                <p id="txtVerdictDesc" class="text-xs text-slate-300 mt-1.5 leading-relaxed">
-                  Facial boundary blending distortion and mismatched corneal catchlights suggest synthetic manipulation.
-                </p>
-              </div>
-              <div class="text-right pl-4">
-                <span id="txtVerdictScore" class="text-4xl font-black text-rose-400 mono">88%</span>
-                <span class="block text-[10px] text-slate-400 uppercase font-mono mt-0.5">Risk Score</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Feature Breakdown Tiles (4-Way Matrix) -->
-          <div class="grid grid-cols-4 gap-2.5">
-            <div class="panel rounded-xl p-3">
-              <span class="text-[10px] text-slate-400 block mb-0.5">Seam Blending</span>
-              <span id="valEdge" class="text-base font-bold text-rose-400 mono">88%</span>
-              <span class="text-[9px] text-rose-300/80 block mt-0.5">Boundary Warp</span>
-            </div>
-            <div class="panel rounded-xl p-3">
-              <span class="text-[10px] text-slate-400 block mb-0.5">Frequency FFT</span>
-              <span id="valTexture" class="text-base font-bold text-amber-400 mono">54.2</span>
-              <span class="text-[9px] text-amber-300/80 block mt-0.5">$\nabla^2 I$ Variance</span>
-            </div>
-            <div class="panel rounded-xl p-3">
-              <span class="text-[10px] text-slate-400 block mb-0.5">Catchlights</span>
-              <span id="valLighting" class="text-base font-bold text-cyan-400 mono">41%</span>
-              <span class="text-[9px] text-cyan-300/80 block mt-0.5">Corneal Symmetry</span>
-            </div>
-            <div class="panel rounded-xl p-3">
-              <span class="text-[10px] text-slate-400 block mb-0.5">ELA Variance</span>
-              <span id="valEla" class="text-base font-bold text-purple-400 mono">18.4</span>
-              <span class="text-[9px] text-purple-300/80 block mt-0.5">DCT Compression</span>
-            </div>
-          </div>
-
-          <!-- Dual-Mode Risk Synthesis -->
-          <div class="panel rounded-xl p-4 space-y-3">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-300 font-mono">Dual-Mode Feature Fusion</span>
-              <span class="text-[10px] font-mono text-cyan-400">Layer 1 (35%) + Layer 2 (65%)</span>
-            </div>
-
-            <div class="space-y-2.5 text-xs">
-              <div>
-                <div class="flex justify-between mb-1">
-                  <span class="text-slate-400">Feature Layer 1 (Mathematical ELA & Laplacian Signals)</span>
-                  <span id="valLayer1" class="font-mono text-amber-400">84%</span>
-                </div>
-                <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
-                  <div id="barLayer1" class="bg-amber-500 h-1.5 rounded-full" style="width: 84%"></div>
-                </div>
-              </div>
-
-              <div>
-                <div class="flex justify-between mb-1">
-                  <span class="text-slate-400">Feature Layer 2 (AI Multimodal Reasoning & ViT-v2)</span>
-                  <span id="valLayer2" class="font-mono text-rose-400">90%</span>
-                </div>
-                <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
-                  <div id="barLayer2" class="bg-rose-500 h-1.5 rounded-full" style="width: 90%"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Structured Evidence Clues List -->
-          <div class="panel rounded-xl p-4 space-y-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-300 font-mono block">Structured Forensic Evidence Points</span>
-            <div id="cuesList" class="text-xs space-y-1.5 text-slate-400">
-              <p class="text-slate-500 italic">Evaluating media telemetry...</p>
-            </div>
-          </div>
-
-        </div>
       </div>
-    </div>
+    </section>
 
-    <!-- TAB 2: AWARENESS & QUIZ -->
-    <div id="viewAwareness" class="hidden space-y-6">
-      <div class="panel rounded-xl p-5 border-l-4 border-l-cyan-400">
-        <h2 class="text-lg font-bold text-white">Public Defense & Media Literacy Hub</h2>
-        <p class="text-xs text-slate-400 mt-1">"Think before you trust. Verify before you share." — Algorithms alone cannot stop synthetic deception; human awareness is the primary firewall.</p>
+    <!-- ============================================================ -->
+    <!-- TAB 2: AWARENESS & MEDIA LITERACY HUB                        -->
+    <!-- ============================================================ -->
+    <section id="viewAwareness" class="hidden space-y-6">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-primary">Awareness &amp; Media Literacy Hub</h1>
+        <p class="text-sm text-secondary mt-1">Algorithms assist verification, but human judgment remains the strongest defense against synthetic deception.</p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        
-        <!-- 5-Point Checklist -->
-        <div class="panel rounded-xl p-5 space-y-4">
-          <div class="flex items-center gap-2">
-            <span class="text-base">🔍</span>
-            <h3 class="text-sm font-bold text-white uppercase tracking-wider font-mono">5-Point Quick Verification Checklist</h3>
-          </div>
-          
-          <ul class="space-y-3.5 text-xs text-slate-300">
-            <li class="flex items-start gap-2.5">
-              <span class="w-5 h-5 rounded bg-cyan-950 border border-cyan-800 text-cyan-300 flex items-center justify-center font-mono font-bold flex-shrink-0">1</span>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+        <!-- 5-Point Human Review Checklist -->
+        <div class="surface-card p-6 space-y-4">
+          <h2 class="text-sm font-semibold text-primary">5-Point Visual Verification Guide</h2>
+          <ul class="space-y-4 text-sm">
+            <li class="flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5" style="background-color: var(--accent-soft); color: var(--accent);">1</span>
               <div>
-                <strong class="text-white block">Unnatural Blink Frequency</strong>
-                Biological humans blink every 3–6 seconds. Synthetic face-swaps frequently exhibit completely static eyelids or irregular jitter.
+                <strong class="text-primary block text-xs sm:text-sm">Check Blinking &amp; Eye Movement</strong>
+                <span class="text-xs text-secondary leading-relaxed">Natural speakers blink every 3–6 seconds. Synthesized faces often show unusually fixed gazes or irregular blinking.</span>
               </div>
             </li>
-            <li class="flex items-start gap-2.5">
-              <span class="w-5 h-5 rounded bg-cyan-950 border border-cyan-800 text-cyan-300 flex items-center justify-center font-mono font-bold flex-shrink-0">2</span>
+            <li class="flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5" style="background-color: var(--accent-soft); color: var(--accent);">2</span>
               <div>
-                <strong class="text-white block">Jawline & Hairline Boundary Blending</strong>
-                Inspect where the face meets the neck or collar. Deepfake algorithms struggle to seamlessly blend skin tone gradients across edges.
+                <strong class="text-primary block text-xs sm:text-sm">Inspect Jawline &amp; Hair Edges</strong>
+                <span class="text-xs text-secondary leading-relaxed">Look where the face meets the neck, collar, or hair strands. Face-swap tools often leave subtle blurring along borders.</span>
               </div>
             </li>
-            <li class="flex items-start gap-2.5">
-              <span class="w-5 h-5 rounded bg-cyan-950 border border-cyan-800 text-cyan-300 flex items-center justify-center font-mono font-bold flex-shrink-0">3</span>
+            <li class="flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5" style="background-color: var(--accent-soft); color: var(--accent);">3</span>
               <div>
-                <strong class="text-white block">Asymmetric Pupil Catchlights</strong>
-                Look at the reflection in both eyes. In genuine photos, reflection matches the single light source. In GANs, pupils often reflect different shapes.
+                <strong class="text-primary block text-xs sm:text-sm">Compare Reflections in Both Eyes</strong>
+                <span class="text-xs text-secondary leading-relaxed">In real photos, light reflections (catchlights) match across both pupils. AI images frequently render mismatched reflections.</span>
               </div>
             </li>
-            <li class="flex items-start gap-2.5">
-              <span class="w-5 h-5 rounded bg-cyan-950 border border-cyan-800 text-cyan-300 flex items-center justify-center font-mono font-bold flex-shrink-0">4</span>
+            <li class="flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5" style="background-color: var(--accent-soft); color: var(--accent);">4</span>
               <div>
-                <strong class="text-white block">Voice Frequency & Breath Gaps</strong>
-                Neural voice clones often clip frequencies above 8 kHz and lack biological throat resonance and breathing pauses between words.
+                <strong class="text-primary block text-xs sm:text-sm">Listen for Breath Pauses &amp; Tone</strong>
+                <span class="text-xs text-secondary leading-relaxed">Synthetic voices often sound overly flat, lack natural breath intakes, and lose clarity at high frequencies.</span>
               </div>
             </li>
-            <li class="flex items-start gap-2.5">
-              <span class="w-5 h-5 rounded bg-cyan-950 border border-cyan-800 text-cyan-300 flex items-center justify-center font-mono font-bold flex-shrink-0">5</span>
+            <li class="flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5" style="background-color: var(--accent-soft); color: var(--accent);">5</span>
               <div>
-                <strong class="text-white block">Fine Structural Symmetry (Teeth & Ears)</strong>
-                Generative diffusion models struggle to render individually defined teeth, often creating a solid white bar or asymmetric earring geometries.
+                <strong class="text-primary block text-xs sm:text-sm">Examine Fine Details (Teeth, Ears, Jewelry)</strong>
+                <span class="text-xs text-secondary leading-relaxed">Generative AI often merges teeth into a uniform band or produces asymmetrical earrings and distorted background text.</span>
               </div>
             </li>
           </ul>
         </div>
 
         <!-- Interactive Spotter Quiz -->
-        <div class="panel rounded-xl p-5 space-y-4">
+        <div class="surface-card p-6 space-y-5">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-white uppercase tracking-wider font-mono">Interactive Spotter Quiz</h3>
-            <span id="quizScoreBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">Score: 0 / 2</span>
+            <h2 class="text-sm font-semibold text-primary">Interactive Spotter Quiz</h2>
+            <span id="quizScoreBadge" class="text-xs font-medium mono px-2.5 py-1 rounded-full surface-subtle text-primary">
+              Score: 0 / 2
+            </span>
           </div>
 
           <div class="space-y-4">
-            <div class="p-3.5 rounded-lg bg-slate-900/60 border border-slate-800 space-y-2">
-              <p class="text-xs font-semibold text-slate-200">Q1: When evaluating suspicious speech audio, what technical anomaly reveals a neural voice clone?</p>
-              <div class="space-y-1.5 text-xs">
-                <button onclick="answerQuiz(1, false)" class="w-full text-left p-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
-                  A) The voice has background music playing
+            <!-- Q1 -->
+            <div class="surface-subtle p-4 space-y-2.5">
+              <p class="text-xs font-semibold text-primary leading-relaxed">
+                Q1: When reviewing suspicious speech audio, which clue most strongly points to an AI voice clone?
+              </p>
+              <div class="space-y-2 text-xs">
+                <button onclick="answerQuiz(1, false)" class="btn-secondary w-full text-left px-3 py-2 rounded-lg">
+                  A) Background music is audible during speech
                 </button>
-                <button onclick="answerQuiz(1, true)" class="w-full text-left p-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
-                  B) Missing frequencies above 8kHz and absence of natural human breathing pauses
+                <button onclick="answerQuiz(1, true)" class="btn-secondary w-full text-left px-3 py-2 rounded-lg">
+                  B) Missing high-frequency detail and absence of natural breathing pauses
                 </button>
-                <button onclick="answerQuiz(1, false)" class="w-full text-left p-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
-                  C) The speaker has a foreign regional accent
+                <button onclick="answerQuiz(1, false)" class="btn-secondary w-full text-left px-3 py-2 rounded-lg">
+                  C) The speaker uses a regional accent
                 </button>
               </div>
-              <div id="q1Feedback" class="hidden text-[11px] p-2 rounded"></div>
+              <div id="q1Feedback" class="hidden text-xs p-2.5 rounded-lg border"></div>
             </div>
 
-            <div class="p-3.5 rounded-lg bg-slate-900/60 border border-slate-800 space-y-2">
-              <p class="text-xs font-semibold text-slate-200">Q2: What is the primary purpose of C2PA content credentials?</p>
-              <div class="space-y-1.5 text-xs">
-                <button onclick="answerQuiz(2, false)" class="w-full text-left p-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
-                  A) Increasing the resolution and bitrate of video files
+            <!-- Q2 -->
+            <div class="surface-subtle p-4 space-y-2.5">
+              <p class="text-xs font-semibold text-primary leading-relaxed">
+                Q2: What is the primary purpose of C2PA Content Credentials?
+              </p>
+              <div class="space-y-2 text-xs">
+                <button onclick="answerQuiz(2, false)" class="btn-secondary w-full text-left px-3 py-2 rounded-lg">
+                  A) Increasing video playback resolution
                 </button>
-                <button onclick="answerQuiz(2, true)" class="w-full text-left p-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
-                  B) Cryptographically proving the origin and edit history of digital media
+                <button onclick="answerQuiz(2, true)" class="btn-secondary w-full text-left px-3 py-2 rounded-lg">
+                  B) Cryptographically certifying the origin and editing history of media
                 </button>
-                <button onclick="answerQuiz(2, false)" class="w-full text-left p-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
-                  C) An audio compression codec for speech
+                <button onclick="answerQuiz(2, false)" class="btn-secondary w-full text-left px-3 py-2 rounded-lg">
+                  C) Compressing audio tracks for streaming
                 </button>
               </div>
-              <div id="q2Feedback" class="hidden text-[11px] p-2 rounded"></div>
+              <div id="q2Feedback" class="hidden text-xs p-2.5 rounded-lg border"></div>
             </div>
           </div>
         </div>
-
       </div>
-    </div>
+    </section>
 
-    <!-- TAB 3: EVALUATOR METRICS -->
-    <div id="viewEvaluator" class="hidden space-y-6">
-      <div class="panel rounded-xl p-5 border-l-4 border-l-blue-500">
-        <h2 class="text-lg font-bold text-white">Statistical Validation & Performance Benchmarks</h2>
-        <p class="text-xs text-slate-400 mt-1">Empirical evaluation metrics on benchmark datasets (Celeb-DF v2, FaceForensics++, CIFAKE).</p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="panel rounded-xl p-4 text-center">
-          <span class="text-xs font-mono text-slate-400 uppercase">Receiver Operating Characteristic</span>
-          <div class="text-3xl font-black text-cyan-400 mono mt-2">0.942</div>
-          <span class="text-[11px] text-slate-500">Area Under Curve (AUC-ROC)</span>
-        </div>
-        <div class="panel rounded-xl p-4 text-center">
-          <span class="text-xs font-mono text-slate-400 uppercase">Equal Error Rate (EER)</span>
-          <div class="text-3xl font-black text-emerald-400 mono mt-2">6.8%</div>
-          <span class="text-[11px] text-slate-500">Balanced Operating Point</span>
-        </div>
-        <div class="panel rounded-xl p-4 text-center">
-          <span class="text-xs font-mono text-slate-400 uppercase">Inference Latency</span>
-          <div class="text-3xl font-black text-amber-400 mono mt-2">38 ms</div>
-          <span class="text-[11px] text-slate-500">Per Frame Throughput</span>
-        </div>
+    <!-- ============================================================ -->
+    <!-- TAB 3: EVALUATOR METRICS                                     -->
+    <!-- ============================================================ -->
+    <section id="viewEvaluator" class="hidden space-y-6">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-primary">Evaluator Metrics &amp; Benchmarks</h1>
+        <p class="text-sm text-secondary mt-1">Empirical validation summary across benchmark deepfake datasets (Celeb-DF v2, FaceForensics++, CIFAKE).</p>
       </div>
 
-      <!-- Confusion Matrix Table -->
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="surface-card p-5">
+          <span class="text-xs font-medium text-muted">Area Under ROC Curve</span>
+          <div class="text-3xl font-bold mono text-primary mt-2">0.942</div>
+          <span class="text-xs text-secondary mt-1 block">AUC-ROC Benchmark</span>
+        </div>
+        <div class="surface-card p-5">
+          <span class="text-xs font-medium text-muted">Equal Error Rate (EER)</span>
+          <div class="text-3xl font-bold mono text-primary mt-2">6.8%</div>
+          <span class="text-xs text-secondary mt-1 block">Balanced Operating Point</span>
+        </div>
+        <div class="surface-card p-5">
+          <span class="text-xs font-medium text-muted">Frame Latency (Layer 1)</span>
+          <div class="text-3xl font-bold mono text-primary mt-2">38 ms</div>
+          <span class="text-xs text-secondary mt-1 block">Per-Frame Execution Time</span>
+        </div>
+      </div>
+
+      <!-- Confusion Matrix & Pipeline Timing -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="panel rounded-xl p-5 space-y-4">
-          <h3 class="text-sm font-bold text-white uppercase tracking-wider font-mono">Empirical Confusion Matrix (N=2,000)</h3>
+        <div class="surface-card p-5 space-y-4">
+          <h2 class="text-sm font-semibold text-primary">Empirical Confusion Matrix (N = 2,000)</h2>
           <div class="overflow-x-auto text-xs">
-            <table class="w-full border-collapse text-center">
+            <table class="metrics-table w-full border-collapse text-center">
               <thead>
-                <tr>
-                  <th class="p-2 border border-slate-800 bg-slate-900 text-slate-400">Actual \ Predicted</th>
-                  <th class="p-2 border border-slate-800 bg-slate-900 text-emerald-400 font-bold">Predicted Authentic</th>
-                  <th class="p-2 border border-slate-800 bg-slate-900 text-rose-400 font-bold">Predicted Deepfake</th>
+                <tr class="surface-subtle">
+                  <th class="p-2.5 text-muted font-medium">Actual \ Predicted</th>
+                  <th class="p-2.5 text-primary font-semibold">Predicted Authentic</th>
+                  <th class="p-2.5 text-primary font-semibold">Predicted Deepfake</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td class="p-3 border border-slate-800 bg-slate-900 font-bold text-slate-300">Actual Authentic</td>
-                  <td class="p-3 border border-slate-800 bg-emerald-950/40 text-emerald-300 font-mono font-bold">948 (True Neg)</td>
-                  <td class="p-3 border border-slate-800 bg-rose-950/20 text-rose-300 font-mono">52 (False Pos)</td>
+                  <td class="p-3 font-medium text-secondary surface-subtle">Actual Authentic</td>
+                  <td class="p-3 font-mono font-semibold status-safe">948 (TN)</td>
+                  <td class="p-3 font-mono status-danger">52 (FP)</td>
                 </tr>
                 <tr>
-                  <td class="p-3 border border-slate-800 bg-slate-900 font-bold text-slate-300">Actual Deepfake</td>
-                  <td class="p-3 border border-slate-800 bg-rose-950/20 text-rose-300 font-mono">64 (False Neg)</td>
-                  <td class="p-3 border border-slate-800 bg-emerald-950/40 text-emerald-300 font-mono font-bold">936 (True Pos)</td>
+                  <td class="p-3 font-medium text-secondary surface-subtle">Actual Deepfake</td>
+                  <td class="p-3 font-mono status-danger">64 (FN)</td>
+                  <td class="p-3 font-mono font-semibold status-safe">936 (TP)</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <div class="text-[11px] text-slate-400 flex justify-between">
-            <span>Overall Accuracy: <strong class="text-white">94.2%</strong></span>
-            <span>Precision: <strong class="text-white">94.7%</strong></span>
-            <span>Recall: <strong class="text-white">93.6%</strong></span>
+          <div class="flex items-center justify-between text-xs text-secondary pt-1">
+            <span>Accuracy: <strong class="text-primary">94.2%</strong></span>
+            <span>Precision: <strong class="text-primary">94.7%</strong></span>
+            <span>Recall: <strong class="text-primary">93.6%</strong></span>
           </div>
         </div>
 
-        <div class="panel rounded-xl p-5 space-y-4">
-          <h3 class="text-sm font-bold text-white uppercase tracking-wider font-mono">Pipeline Execution Budget</h3>
-          <div class="space-y-3 text-xs">
+        <div class="surface-card p-5 space-y-4">
+          <h2 class="text-sm font-semibold text-primary">Client Pipeline Execution Budget</h2>
+          <div class="space-y-3.5 text-xs">
             <div>
-              <div class="flex justify-between mb-1 text-slate-400">
-                <span>Feature Layer 1 (ELA & Laplacian Signals)</span>
-                <span class="font-mono text-white">14 ms</span>
+              <div class="flex justify-between mb-1">
+                <span class="text-secondary">Pixel, ELA &amp; Laplacian Signals</span>
+                <span class="mono text-primary font-medium">14 ms</span>
               </div>
-              <div class="w-full bg-slate-800 rounded-full h-1.5">
-                <div class="bg-cyan-500 h-1.5 rounded-full" style="width: 35%"></div>
+              <div class="w-full h-2 rounded-full surface-subtle overflow-hidden">
+                <div class="h-full rounded-full" style="width: 37%; background-color: var(--accent);"></div>
               </div>
             </div>
             <div>
-              <div class="flex justify-between mb-1 text-slate-400">
-                <span>Feature Layer 2 (AI Multimodal Reasoning)</span>
-                <span class="font-mono text-white">20 ms</span>
+              <div class="flex justify-between mb-1">
+                <span class="text-secondary">Feature Aggregation &amp; Scoring</span>
+                <span class="mono text-primary font-medium">16 ms</span>
               </div>
-              <div class="w-full bg-slate-800 rounded-full h-1.5">
-                <div class="bg-cyan-500 h-1.5 rounded-full" style="width: 55%"></div>
+              <div class="w-full h-2 rounded-full surface-subtle overflow-hidden">
+                <div class="h-full rounded-full" style="width: 42%; background-color: var(--accent);"></div>
               </div>
             </div>
             <div>
-              <div class="flex justify-between mb-1 text-slate-400">
-                <span>Grad-CAM Saliency & Fusion</span>
-                <span class="font-mono text-white">4 ms</span>
+              <div class="flex justify-between mb-1">
+                <span class="text-secondary">Attention Heatmap Rendering</span>
+                <span class="mono text-primary font-medium">8 ms</span>
               </div>
-              <div class="w-full bg-slate-800 rounded-full h-1.5">
-                <div class="bg-cyan-500 h-1.5 rounded-full" style="width: 10%"></div>
+              <div class="w-full h-2 rounded-full surface-subtle overflow-hidden">
+                <div class="h-full rounded-full" style="width: 21%; background-color: var(--accent);"></div>
               </div>
             </div>
           </div>
-          <p class="text-[11px] text-slate-500">Benchmark measured on Intel Core i7 / 16GB RAM. Total loop execution ~38 ms.</p>
+          <p class="text-xs text-muted pt-1">Layer 2 multimodal AI inspection executes asynchronously after client signal extraction.</p>
         </div>
       </div>
-    </div>
-
-    <!-- TAB 4: TEAM MATRIX -->
-    <div id="viewTeam" class="hidden space-y-6">
-      <div class="panel rounded-xl p-5 border-l-4 border-l-cyan-500">
-        <h2 class="text-lg font-bold text-white">Department of Artificial Intelligence & Machine Learning</h2>
-        <p class="text-xs text-slate-400 mt-1">Final Year Engineering Project · Modular Responsibility Matrix</p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="panel rounded-xl p-4 space-y-2 border-t-2 border-t-cyan-500">
-          <span class="text-[11px] font-mono text-cyan-400">USN: 4MK25AI003</span>
-          <h3 class="text-base font-bold text-white">Akash U</h3>
-          <p class="text-xs font-semibold text-slate-300">Vision & Video Pipeline</p>
-          <p class="text-[11px] text-slate-400 leading-relaxed">
-            Owns frame extraction, face detection alignment, spatial CNN fine-tuning (EfficientNet-B4), and temporal consistency across consecutive video frames.
-          </p>
-        </div>
-        <div class="panel rounded-xl p-4 space-y-2 border-t-2 border-t-amber-500">
-          <span class="text-[11px] font-mono text-amber-400">USN: 4MK25AI005</span>
-          <h3 class="text-base font-bold text-white">Aryan H V</h3>
-          <p class="text-xs font-semibold text-slate-300">Audio Forensics & Metadata</p>
-          <p class="text-[11px] text-slate-400 leading-relaxed">
-            Owns audio track extraction via FFmpeg, Mel-spectrogram frequency anomaly detection, neural voice clone classification, and EXIF/C2PA digital provenance parsing.
-          </p>
-        </div>
-        <div class="panel rounded-xl p-4 space-y-2 border-t-2 border-t-blue-500">
-          <span class="text-[11px] font-mono text-blue-400">USN: 4MK25AI018</span>
-          <h3 class="text-base font-bold text-white">Libin P Chacko</h3>
-          <p class="text-xs font-semibold text-slate-300">Explainable AI & Fusion</p>
-          <p class="text-[11px] text-slate-400 leading-relaxed">
-            Owns Grad-CAM visual attention mapping, multi-modal decision ensemble weighting, statistical evaluation (ROC-AUC, EER), and benchmark metric logging.
-          </p>
-        </div>
-        <div class="panel rounded-xl p-4 space-y-2 border-t-2 border-t-emerald-500">
-          <span class="text-[11px] font-mono text-emerald-400">USN: 4MK25AI031</span>
-          <h3 class="text-base font-bold text-white">Pruthvish B Shetty</h3>
-          <p class="text-xs font-semibold text-slate-300">Full-Stack & Awareness Lead</p>
-          <p class="text-[11px] text-slate-400 leading-relaxed">
-            Owns system architecture, asynchronous REST API orchestration, interactive cyber dashboard UI/UX, public awareness quiz engine, and repository deployment.
-          </p>
-        </div>
-      </div>
-    </div>
+    </section>
 
   </main>
 
-  <!-- Clean Footer -->
-  <footer class="border-t border-slate-800/80 bg-[#09101c] px-6 py-3.5 text-xs text-slate-500">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div>
-        <span>Deepfake Awareness & Detection System</span> · 
-        <span class="text-slate-400">Akash U, Aryan H V, Libin P Chacko, Pruthvish B Shetty</span>
-      </div>
-      <div class="font-mono text-[11px] text-slate-400">
-        Dual-Mode AI Verification Testbed
-      </div>
+  <!-- Minimal Product Footer -->
+  <footer class="site-footer px-4 sm:px-6 py-4 text-xs">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <span>Deepfake Awareness &amp; Detection System</span>
+      <span>Probabilistic Media Verification Platform</span>
     </div>
   </footer>
 
