@@ -6,8 +6,6 @@
 let heatmapVisible = true;
 let isAnalyzing = false;
 let currentMedia = null; // Stores { dataUrl, filename, width, height, imgElement }
-let quizScore = 0;
-const answeredQuestions = { 1: false, 2: false };
 
 document.addEventListener('DOMContentLoaded', () => {
   syncThemeUI();
@@ -525,28 +523,4 @@ function escapeHTML(str) {
   const div = document.createElement('div');
   div.textContent = str;
   return div.innerHTML;
-}
-
-/* ============================================================ */
-/* AWARENESS QUIZ                                               */
-/* ============================================================ */
-function answerQuiz(qNum, isCorrect) {
-  if (answeredQuestions[qNum]) return;
-  answeredQuestions[qNum] = true;
-
-  const fb = document.getElementById('q' + qNum + 'Feedback');
-  if (!fb) return;
-  fb.classList.remove('hidden');
-
-  if (isCorrect) {
-    quizScore++;
-    fb.className = 'text-xs p-2.5 rounded-lg border status-safe font-medium';
-    fb.innerHTML = 'Correct — natural human voices retain breathing pauses and full high-frequency harmonics (or cryptographic provenance proves origin).';
-  } else {
-    fb.className = 'text-xs p-2.5 rounded-lg border status-danger font-medium';
-    fb.innerHTML = 'Not quite — review the 5-Point Visual Verification Guide on the left for key forensic cues.';
-  }
-
-  const scoreBadge = document.getElementById('quizScoreBadge');
-  if (scoreBadge) scoreBadge.innerText = `Score: ${quizScore} / 2`;
 }

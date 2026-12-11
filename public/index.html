@@ -422,52 +422,100 @@
           </ul>
         </div>
 
-        <!-- Interactive Spotter Quiz -->
+        <!-- Interactive Spotter Quiz (10 Random from 50-Question Bank) -->
         <div class="surface-card p-6 space-y-5">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-semibold text-primary">Interactive Spotter Quiz</h2>
-            <span id="quizScoreBadge" class="text-xs font-medium mono px-2.5 py-1 rounded-full surface-subtle text-primary">
-              Score: 0 / 2
-            </span>
+          <!-- Quiz Header & Live Counters -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--border-subtle);">
+            <div>
+              <h2 class="text-sm font-semibold text-primary">Interactive Spotter Quiz</h2>
+              <p class="text-[11px] text-muted mt-0.5">10 randomized scenarios per session from a 50-question forensic bank</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="quizScoreBadge" class="text-xs font-medium mono px-2.5 py-1 rounded-full surface-subtle text-primary">
+                Score: 0 / 10
+              </span>
+              <button onclick="SpotterQuiz.startFresh()" type="button" class="btn-secondary px-2.5 py-1 rounded-lg text-xs font-medium">
+                Try New Set
+              </button>
+            </div>
           </div>
 
-          <div class="space-y-4">
-            <!-- Q1 -->
-            <div class="surface-subtle p-4 space-y-2.5">
-              <p class="text-xs font-semibold text-primary leading-relaxed">
-                Q1: When reviewing suspicious speech audio, which clue most strongly points to an AI voice clone?
-              </p>
-              <div class="space-y-2 text-xs">
-                <button onclick="answerQuiz(1, false)" class="btn-secondary w-full text-left px-3 py-2 rounded-lg">
-                  A) Background music is audible during speech
-                </button>
-                <button onclick="answerQuiz(1, true)" class="btn-secondary w-full text-left px-3 py-2 rounded-lg">
-                  B) Missing high-frequency detail and absence of natural breathing pauses
-                </button>
-                <button onclick="answerQuiz(1, false)" class="btn-secondary w-full text-left px-3 py-2 rounded-lg">
-                  C) The speaker uses a regional accent
-                </button>
+          <!-- Active Question View -->
+          <div id="quizActiveView" class="space-y-4">
+            <!-- Progress Bar & Category -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2">
+                  <span id="quizProgressLabel" class="font-semibold text-primary mono">Question 1 of 10</span>
+                  <span id="quizModeBadge" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full border status-warn">
+                    Retry Missed
+                  </span>
+                </div>
+                <span id="quizCategoryBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);">
+                  Visual Artifacts
+                </span>
               </div>
-              <div id="q1Feedback" class="hidden text-xs p-2.5 rounded-lg border"></div>
+              <div class="w-full h-1.5 rounded-full overflow-hidden surface-subtle">
+                <div id="quizProgressBar" class="h-full rounded-full transition-all duration-300" style="width: 10%; background-color: var(--accent);"></div>
+              </div>
             </div>
 
-            <!-- Q2 -->
-            <div class="surface-subtle p-4 space-y-2.5">
-              <p class="text-xs font-semibold text-primary leading-relaxed">
-                Q2: What is the primary purpose of C2PA Content Credentials?
+            <!-- Question Card -->
+            <div class="surface-subtle p-4 space-y-3">
+              <p id="quizQuestionText" class="text-xs sm:text-sm font-semibold text-primary leading-relaxed">
+                Loading forensic scenario...
               </p>
-              <div class="space-y-2 text-xs">
-                <button onclick="answerQuiz(2, false)" class="btn-secondary w-full text-left px-3 py-2 rounded-lg">
-                  A) Increasing video playback resolution
-                </button>
-                <button onclick="answerQuiz(2, true)" class="btn-secondary w-full text-left px-3 py-2 rounded-lg">
-                  B) Cryptographically certifying the origin and editing history of media
-                </button>
-                <button onclick="answerQuiz(2, false)" class="btn-secondary w-full text-left px-3 py-2 rounded-lg">
-                  C) Compressing audio tracks for streaming
-                </button>
+
+              <!-- Dynamic Options -->
+              <div id="quizOptionsContainer" class="space-y-2"></div>
+
+              <!-- Question-Specific Explanation -->
+              <div id="quizExplanationBox" class="hidden"></div>
+            </div>
+
+            <!-- Advance Button -->
+            <div class="flex justify-end">
+              <button id="quizNextBtn" onclick="SpotterQuiz.next()" type="button" class="hidden btn-primary px-4 py-2 rounded-lg text-xs font-semibold">
+                Next Question →
+              </button>
+            </div>
+          </div>
+
+          <!-- End-of-Quiz Summary View -->
+          <div id="quizSummaryView" class="hidden space-y-4">
+            <div class="surface-subtle p-5 space-y-4">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="space-y-1.5">
+                  <span id="quizSummaryPill" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border status-safe">
+                    Session Complete
+                  </span>
+                  <h3 class="text-lg font-bold text-primary">Quiz Results Summary</h3>
+                </div>
+                <div class="text-right">
+                  <div id="quizFinalScore" class="text-2xl font-bold mono text-primary">0 / 10</div>
+                  <div class="text-xs text-muted">Accuracy: <span id="quizFinalAccuracy" class="mono font-semibold text-primary">0%</span></div>
+                </div>
               </div>
-              <div id="q2Feedback" class="hidden text-xs p-2.5 rounded-lg border"></div>
+
+              <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: var(--bg-surface); border: 1px solid var(--border-subtle);">
+                <div id="quizSummaryBar" class="h-full rounded-full transition-all duration-500" style="width: 0%; background-color: var(--accent);"></div>
+              </div>
+
+              <div class="space-y-1.5">
+                <span class="text-xs font-semibold text-primary block">Category Breakdown</span>
+                <div id="quizCategoryBreakdown" class="rounded-lg px-3 py-1.5" style="background-color: var(--bg-surface); border: 1px solid var(--border-subtle);"></div>
+              </div>
+
+              <div id="quizWeakAreaNote" class="text-xs p-3 rounded-lg border status-warn"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2.5">
+              <button id="quizRetryMissedBtn" onclick="SpotterQuiz.retryMissed()" type="button" class="hidden btn-secondary px-3.5 py-2 rounded-lg text-xs font-semibold">
+                Retry Missed Questions
+              </button>
+              <button onclick="SpotterQuiz.startFresh()" type="button" class="btn-primary px-4 py-2 rounded-lg text-xs font-semibold">
+                Start Fresh 10-Question Quiz
+              </button>
             </div>
           </div>
         </div>
@@ -583,6 +631,8 @@
   </footer>
 
   <script src="js/forensics.js"></script>
+  <script src="js/quiz-bank.js"></script>
+  <script src="js/quiz.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

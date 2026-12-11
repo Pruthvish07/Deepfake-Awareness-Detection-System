@@ -243,3 +243,54 @@ input[type="range"] {
 .metrics-table td {
   border: 1px solid var(--border-subtle);
 }
+
+/* Interactive Spotter Quiz Option States (Light & Dark Safe) */
+.quiz-opt {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+.quiz-opt:hover:not(:disabled) {
+  background-color: var(--bg-subtle);
+  border-color: var(--accent);
+}
+.quiz-opt:disabled {
+  cursor: default;
+}
+.quiz-opt-letter {
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+}
+.quiz-opt-correct {
+  background-color: var(--status-safe-bg) !important;
+  border-color: var(--status-safe) !important;
+  color: var(--text-primary) !important;
+}
+.quiz-opt-correct .quiz-opt-letter {
+  background-color: var(--status-safe);
+  color: #ffffff;
+  border-color: transparent;
+}
+.quiz-opt-correct .quiz-opt-badge {
+  background-color: var(--status-safe);
+  color: #ffffff;
+}
+.quiz-opt-wrong {
+  background-color: var(--status-danger-bg) !important;
+  border-color: var(--status-danger) !important;
+  color: var(--text-primary) !important;
+}
+.quiz-opt-wrong .quiz-opt-letter {
+  background-color: var(--status-danger);
+  color: #ffffff;
+  border-color: transparent;
+}
+.quiz-opt-wrong .quiz-opt-badge {
+  background-color: var(--status-danger);
+  color: #ffffff;
+}
+.quiz-opt-dim {
+  opacity: 0.58;
+}
